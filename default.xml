@@ -11,6 +11,8 @@
     <linkfile src="." dest="kernel/oneplus/sm8750/arch/arm64/boot/dts/vendor" />
   </project>
 
-  <!-- Qualcomm CLO out-of-tree techpack kernel modules & techpack devicetrees -->
-  <project name="kernel_oneplus_sm8750-modules" path="kernel/oneplus/sm8750-modules" />
+  <!-- Qualcomm CLO + OnePlusOSS out-of-tree kernel modules & techpack devicetrees -->
+  <project name="kernel_oneplus_sm8750-modules" path="kernel/oneplus/sm8750-modules">
+    <linkfile src="." dest="kernel/oneplus/sm8750/vendor" />
+  </project>
 </manifest>

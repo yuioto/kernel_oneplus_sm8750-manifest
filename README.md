@@ -14,14 +14,18 @@ Unlike Qualcomm/OEM's upstream dual-tree (`common` + `msm-kernel`) layout—whic
 
 ## Branches
 
-- **`android15-6.6-clo`**: Pure upstream baseline (ACK `android15-6.6` + CLO `KERNEL.PLATFORM.4.0.r1-18900-kernel.0` / `LA.VENDOR.15.4.0.r1-22500-pakala.QSSI16.0`), zero distribution-specific modifications.
-- **`yukire-aosp`**: Distribution branch for PKR110 (`hummer`) AOSP / custom ROM bringup and customizations.
+- **`android15-6.6-clo`**: Pure upstream baseline (ACK `android15-6.6` `6.6.144` + CLO `KERNEL.PLATFORM.4.0.r1-18900-kernel.0` / `LA.VENDOR.15.4.0.r1-22500-pakala.QSSI16.0`), zero OEM or distribution modifications.
+- **`yukire-aosp`**: Feature-complete PKR110 (`hummer`) AOSP distribution branch — three-way merged with official **OnePlusOSS** (`oneplus/sm8750_b_16.0.0_oneplus_ace5_pro`, preserving all newer ACK `6.6.144` and CLO `18900`/`22500` fixes) including:
+  - PKR110 (`hummer-24811-sun-overlay.dts`) & Oplus PMIC/SoC devicetrees
+  - Full Oplus hardware driver suite (SuperVOOC/UFCS/PPS `oplus_chg_v2`, touchpanel, RichTap `oplus_haptic` vibrator, `oplus_fp` biometrics, `oplus_nfc`/`thn31`, `camera_aw37004`, smart PA audio, OLED HBM/LHBM/AOD display, UFS TurboWrite/HID, sensors, `oproject`/`device_info`)
+  - Clean distribution fragment (`arch/arm64/configs/vendor/hummer_aosp.config`: `-yukire-4k`, BBR, Lazy RCU, built-in `zsmalloc`/`zswap` off by default)
 
 ## Upstream Baseline Versions
 
-- **Google ACK**: `https://android.googlesource.com/kernel/common` (`android15-6.6`)
+- **Google ACK**: `https://android.googlesource.com/kernel/common` (`android15-6.6`, Linux `6.6.144`)
 - **Qualcomm CLO Kernel**: `KERNEL.PLATFORM.4.0.r1-18900-kernel.0` (`AU_LINUX_KERNEL.PLATFORM.4.0.R1.00.00.00.061.189`)
 - **Qualcomm CLO Vendor**: `LA.VENDOR.15.4.0.r1-22500-pakala.QSSI16.0`
+- **OnePlusOSS Upstream**: `oneplus/sm8750_b_16.0.0_oneplus_ace5_pro` (`5e9ee9288` / `48d6e0ff`, three-way merged against CLO `11100` / `1168.150` base)
   - Audio: `AU_TECHPACK_AUDIO_HANDSET.LA.10.0.R1.00.00.00.000.086`
   - BT/FM: `AU_TECHPACK_BTFM.LA.1.0.R1.00.00.00.000.091`
   - Camera: `AU_TECHPACK_CAMERA.LA.5.0.R1.00.00.00.000.101`
