@@ -8,7 +8,7 @@ Generic, 100% open-source AOSP kernel workspace for **OnePlus Ace 5 Pro (`PKR110
 | --- | --- | --- |
 | `https://android.googlesource.com/kernel/common` (`android18-7.3`) | `common` | **Unmodified** upstream Google ACK `android18-7.3` core kernel (`0 bytes` source diff, core `CONFIG_WERROR=y` preserved) |
 | [`yuioto/kernel_oneplus_sm8750-devicetrees`](https://github.com/yuioto/kernel_oneplus_sm8750-devicetrees) (`yukire-aosp-7.3`) | `private/devices/oneplus/sm8750-devicetrees` | SM8750 (`sun` / `sun-v2`) base SoC devicetrees & PKR110 (`hummer-24811`) board overlays |
-| [`yuioto/kernel_oneplus_sm8750-modules`](https://github.com/yuioto/kernel_oneplus_sm8750-modules) (`yukire-aosp-7.3`) | `private/devices/oneplus/sm8750-modules` | All out-of-tree `.ko` modules (271 modules across 32 Kbuild stages), `qcom-gki-compat.ko` shim, techpack devicetrees, and `build/` pipeline (linked to `build/` & `build_hummer.sh`) |
+| [`yuioto/kernel_oneplus_sm8750-modules`](https://github.com/yuioto/kernel_oneplus_sm8750-modules) (`yukire-aosp-7.3`) | `private/devices/oneplus/sm8750-modules` | All out-of-tree `.ko` modules (270 modules across 32 Kbuild stages), `qcom-gki-compat.ko` shim, techpack devicetrees, and `build/` pipeline (linked to `build/` & `build_hummer.sh`) |
 
 ### Strict GKI Invariants
 1. **Zero Core Kernel Diff**: `common` stays strictly unmodified upstream Google ACK `android18-7.3` (ThinLTO `Image`, ARM64 header `image_size < 39 MiB` for Qualcomm ABL compatibility).
@@ -27,7 +27,7 @@ Generic, 100% open-source AOSP kernel workspace for **OnePlus Ace 5 Pro (`PKR110
 
 - Place `clang-r596125` under `prebuilts/clang-r596125/` (or set `CLANG_BIN=/path/to/clang/bin`).
 - Place AOSP `prebuilts/kernel-build-tools` under `prebuilts/kernel-build-tools/` (or set `KBT_BIN=/path/to/kernel-build-tools/linux-x86/bin`, or individual `DTC`, `FDTOVERLAY`, `FDTOVERLAYMERGE`, `MKDTBOIMG` overrides; optionally `OPLUS_HOST_REF` if reusing an existing OnePlusOSS tree's host tools).
-- Host utilities: `depmod`, `fdtget`, `fdtput` (optional, for `oplus,hw-id` narrowing & metadata checks), `python3`, `ccache` (optional).
+- Host utilities: `depmod`, `fdtget`, `fdtput` (from `dtc` / `device-tree-compiler`), `python3`, `ccache` (optional).
 
 ## Sync & Build
 
@@ -46,7 +46,7 @@ Drop `out/dist/` directly into an AOSP device kernel prebuilt directory (e.g. `d
 - `Image`, `System.map`, `Module.symvers` — unmodified Strict GKI ThinLTO kernel
 - `dtb.img` — concatenated `sun-soc.dtb` + `sun-v2-soc.dtb`
 - `dtbo.img` — Android DTBO table (`page_size=4096`) containing merged `hummer-24811-T0.dtbo` and `hummer-24811-evb.dtbo`
-- `dtbs/` — individual base, SoC-merged, and board-merged DTBs/DTBOs
+- `dtbs/` — SoC-merged base DTBs (`sun-soc.dtb`, `sun-v2-soc.dtb`, consumed by `BOARD_PREBUILT_DTBIMAGE_DIR`) and board-merged DTBOs (`hummer-24811-{T0,evb}.dtbo`)
 - `system_dlkm/lib/modules/` — stripped in-tree ACK 7.3 GKI modules (from `common/bazel/modules_private.bzl`) + `modules.{load,dep,alias,softdep,order,blocklist}`
 - `vendor_boot/lib/modules/` — stripped Stage-1 `.ko` + topologically-sorted `modules.load` (`qcom-gki-compat.ko` first) + `modules.{dep,alias,softdep,order,blocklist}`
 - `vendor_dlkm/lib/modules/` — stripped Stage-2 `.ko` + topologically-sorted `modules.load` + `modules.{dep,alias,softdep,order,blocklist}`
