@@ -21,6 +21,14 @@ Generic, 100% open-source AOSP kernel workspace for **OnePlus Ace 5 Pro (`PKR110
    - **Connectivity, Audio, Security & Peripherals**: `securemsm-kernel`, `dsp-kernel`, `spu-kernel`, `dataipa`, `datarmnet*`, `wlan-platform` (`cnss2`) + `qcacld-3.0` (`qca_cld3_peach_v2`), `bt-kernel`, `audio-kernel` + Oplus `sia91xx` + `hdmi_dlkm`, `nxp-nci` (`SN220`), `qbt_handler` + `oplus_bsp_uff_fp_driver`, Alert Slider (`oplus_bsp_tri_key` + `oplus_ak09970`), IR Blaster (`oplus_bsp_ir_core` + `oplus_bsp_kookong_ir_spi`), `oplus_bsp_haptic_feedback`, `oplus_sensor` + `ssc_interact`.
    - **Multimedia & Camera**: `mm-drivers` (`msm_hw_fence`, `sync_fence`, `msm_ext_display`), `mmrm-driver`, `synx-kernel`, `video-driver` (`msm_video.ko`, Iris35), `eva-kernel` (`msm-eva.ko`), `camera-kernel` (`camera.ko`) + `oplus/kernel/camera` (`camera_extension.ko`).
 
+## Toolchain & Host Build Tools
+
+`default.xml` intentionally omits multi-gigabyte prebuilt toolchains so `repo sync` stays lightweight. Before building, provide the ACK `android18-7.3` toolchain pinned in `common/bazel/constants.scl` (`clang-r596125` / Clang 22.0.2) and Android `kernel-build-tools` (`dtc` 1.6.0, `fdtoverlay`, `fdtoverlaymerge`, `mkdtboimg`):
+
+- Place `clang-r596125` under `prebuilts/clang-r596125/` (or set `CLANG_BIN=/path/to/clang/bin`).
+- Place AOSP `prebuilts/kernel-build-tools` under `prebuilts/kernel-build-tools/` (or set `KBT_BIN=/path/to/kernel-build-tools/linux-x86/bin`, or individual `DTC`, `FDTOVERLAY`, `FDTOVERLAYMERGE`, `MKDTBOIMG` overrides; optionally `OPLUS_HOST_REF` if reusing an existing OnePlusOSS tree's host tools).
+- Host utilities: `depmod`, `fdtget`, `fdtput` (optional, for `oplus,hw-id` narrowing & metadata checks), `python3`, `ccache` (optional).
+
 ## Sync & Build
 
 ```bash
