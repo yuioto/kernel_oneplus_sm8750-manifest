@@ -1,0 +1,33 @@
+From ac2279961c48d380c205a1edeba3dbaee697721b Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?=E6=B6=BC=E5=AE=AE=E7=B5=90=E9=9F=B3?= <yuigpg@outlook.com>
+Date: Mon, 28 Dec 2026 01:58:01 +0800
+Subject: [PATCH 07/12] arm64: dts: qcom: sm8750-oneplus-hummer: Allow SMPS3
+ load changes
+
+The PM8550VE SMPS3 supplies LDO15 on PM8550. The Hummer eUSB2
+repeater draws its 1.8 V supply from this LDO. Allow load-based
+selection of LPM and HPM on the parent as on SM8750 QRD and MTP.
+Keep the low-power initial mode.
+
+Gemini flagged the omitted modes during the PKR110 review. OpenAI
+Codex checked the upstream board definitions, updated the DTS and
+ran CHECK_DTBS=y, dt-validate and comparisons with four local DTBs.
+Regression cases cover disabled load control and missing HPM.
+Regulation under physical load remains untested.
+
+Fixes: adec0ebd8bb3 ("arm64: dts: qcom: sm8750-oneplus-hummer: Describe the USB 2.0 device path")
+
+diff --git a/arch/arm64/boot/dts/qcom/sm8750-oneplus-hummer.dts b/arch/arm64/boot/dts/qcom/sm8750-oneplus-hummer.dts
+index bd0ec3e6788c07ed1ecfe271bb61e1b51b39eee2..6404adfbf73a1b7c3fedc9e84cfa7a0125318cf9 100644
+--- a/arch/arm64/boot/dts/qcom/sm8750-oneplus-hummer.dts
++++ b/arch/arm64/boot/dts/qcom/sm8750-oneplus-hummer.dts
+@@ -215,6 +215,9 @@ vreg_s3g_1p8: smps3 {
+ 			regulator-min-microvolt = <1856000>;
+ 			regulator-max-microvolt = <2000000>;
+ 			regulator-initial-mode = <RPMH_REGULATOR_MODE_LPM>;
++			regulator-allow-set-load;
++			regulator-allowed-modes = <RPMH_REGULATOR_MODE_LPM
++						   RPMH_REGULATOR_MODE_HPM>;
+ 		};
+ 
+ 		vreg_l3g_1p2: ldo3 {

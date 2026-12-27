@@ -1,0 +1,30 @@
+From 2ce76ecc74c392a57ce0aa00fd0f4e78b9286a45 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?=E6=B6=BC=E5=AE=AE=E7=B5=90=E9=9F=B3?= <yuigpg@outlook.com>
+Date: Mon, 28 Dec 2026 01:53:37 +0800
+Subject: [PATCH 06/12] arm64: dts: qcom: sm8750-oneplus-hummer: Exclude splash
+ from linear map
+
+The splash buffer is reserved while firmware may still be using it.
+Keep its 43 MiB range at 0xfc800000 but also mark it no-map so that
+arm64 excludes the region from the linear mapping.
+
+Gemini noted the missing flag during the PKR110 review. OpenAI Codex
+checked the reservation against four local OnePlus 24811 DTBs,
+updated the board and built it with CHECK_DTBS=y. The dt-validate
+and board checks passed, including a missing flag regression case.
+No hardware test was performed.
+
+Fixes: d1cea87ac5b0 ("arm64: dts: qcom: Add initial OnePlus Ace 5 Pro support")
+
+diff --git a/arch/arm64/boot/dts/qcom/sm8750-oneplus-hummer.dts b/arch/arm64/boot/dts/qcom/sm8750-oneplus-hummer.dts
+index 6795685e184c4add394abfd1fb481d072f84edee..bd0ec3e6788c07ed1ecfe271bb61e1b51b39eee2 100644
+--- a/arch/arm64/boot/dts/qcom/sm8750-oneplus-hummer.dts
++++ b/arch/arm64/boot/dts/qcom/sm8750-oneplus-hummer.dts
+@@ -93,6 +93,7 @@ gunyah-hyp@bd930000 {
+ 
+ 		splash@fc800000 {
+ 			reg = <0x0 0xfc800000 0x0 0x2b00000>;
++			no-map;
+ 		};
+ 	};
+ 

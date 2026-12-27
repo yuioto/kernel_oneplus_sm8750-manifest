@@ -1,0 +1,24 @@
+From 4a22155440b3a6a2235c97df8bedf8a383674a37 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?=E6=B6=BC=E5=AE=AE=E7=B5=90=E9=9F=B3?= <yuigpg@outlook.com>
+Date: Sat, 26 Dec 2026 17:52:11 +0800
+Subject: [PATCH 01/12] dt-bindings: arm: qcom: Add the OnePlus Ace 5 Pro
+
+The OnePlus Ace 5 Pro (PKR110) uses the Qualcomm SM8750.
+Document the board compatible with its OnePlus codename hummer.
+
+Local experiment generated with OpenAI Codex for a request to
+support PKR110 on upstream Linux. Checked with dt-doc-validate,
+the new board DTB and checkpatch.pl.
+
+diff --git a/Documentation/devicetree/bindings/arm/qcom.yaml b/Documentation/devicetree/bindings/arm/qcom.yaml
+index d659fb0000365641e05f2cd94e6c838e5f09887c..a263d8d4bbb6807f3a3ec2c61c0a89f906fa25bb 100644
+--- a/Documentation/devicetree/bindings/arm/qcom.yaml
++++ b/Documentation/devicetree/bindings/arm/qcom.yaml
+@@ -1273,6 +1273,7 @@ properties:
+       - items:
+           - enum:
+               - lenovo,elden
++              - oneplus,hummer
+               - qcom,sm8750-mtp
+               - qcom,sm8750-qrd
+           - const: qcom,sm8750

@@ -1,0 +1,155 @@
+From adec0ebd8bb3e3c96640dd1db4e7d4bb2cdc0160 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?=E6=B6=BC=E5=AE=AE=E7=B5=90=E9=9F=B3?= <yuigpg@outlook.com>
+Date: Sat, 26 Dec 2026 18:03:52 +0800
+Subject: [PATCH 04/12] arm64: dts: qcom: sm8750-oneplus-hummer: Describe the
+ USB 2.0 device path
+
+The four Hummer configurations limit DWC3 to high speed. Use
+the SM8750 M31 PHY, select UTMI in place of the missing PIPE
+clock and supply the PMIC eUSB2 repeater. Use the two PHY and
+two repeater supplies from Sun. The parent topology follows QRD.
+
+Limit this local bring-up to peripheral mode. The downstream
+OTG role and VBUS path need separate verification before enabling
+the host. No SS PHY or DisplayPort mode is selected here.
+
+OpenAI Codex generated and tested this PKR110 experiment using
+the upstream SM8750 definitions and local OnePlus DTBs. Built
+with CHECK_DTBS=y, ran dt-validate and checked four variants
+plus negative tests for speed, role, supplies and repeater
+address. No hardware test was performed.
+
+diff --git a/arch/arm64/boot/dts/qcom/sm8750-oneplus-hummer.dts b/arch/arm64/boot/dts/qcom/sm8750-oneplus-hummer.dts
+index 1aa0f06e8ffbc1687052c296e54608bcbf1f3e6f..ff012556a97a37ba7ae6b0e381dd69bfcc08a9d2 100644
+--- a/arch/arm64/boot/dts/qcom/sm8750-oneplus-hummer.dts
++++ b/arch/arm64/boot/dts/qcom/sm8750-oneplus-hummer.dts
+@@ -111,11 +111,21 @@ &apps_rsc {
+ 	regulators-0 {
+ 		compatible = "qcom,pm8550-rpmh-regulators";
+ 
++		vdd-bob1-supply = <&vph_pwr>;
+ 		vdd-bob2-supply = <&vph_pwr>;
++		vdd-l5-l16-supply = <&vreg_bob1>;
++		vdd-l15-supply = <&vreg_s3g_1p8>;
+ 		vdd-l17-supply = <&vreg_bob2>;
+ 
+ 		qcom,pmic-id = "b";
+ 
++		vreg_bob1: bob1 {
++			regulator-name = "vreg_bob1";
++			regulator-min-microvolt = <3008000>;
++			regulator-max-microvolt = <4000000>;
++			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
++		};
++
+ 		vreg_bob2: bob2 {
+ 			regulator-name = "vreg_bob2";
+ 			regulator-min-microvolt = <2704000>;
+@@ -123,6 +133,26 @@ vreg_bob2: bob2 {
+ 			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
+ 		};
+ 
++		vreg_l5b_3p1: ldo5 {
++			regulator-name = "vreg_l5b_3p1";
++			regulator-min-microvolt = <3100000>;
++			regulator-max-microvolt = <3148000>;
++			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
++			regulator-allow-set-load;
++			regulator-allowed-modes = <RPMH_REGULATOR_MODE_LPM
++						   RPMH_REGULATOR_MODE_HPM>;
++		};
++
++		vreg_l15b_1p8: ldo15 {
++			regulator-name = "vreg_l15b_1p8";
++			regulator-min-microvolt = <1800000>;
++			regulator-max-microvolt = <1800000>;
++			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
++			regulator-allow-set-load;
++			regulator-allowed-modes = <RPMH_REGULATOR_MODE_LPM
++						   RPMH_REGULATOR_MODE_HPM>;
++		};
++
+ 		vreg_l17b_2p5: ldo17 {
+ 			regulator-name = "vreg_l17b_2p5";
+ 			regulator-min-microvolt = <2504000>;
+@@ -138,6 +168,7 @@ regulators-1 {
+ 		compatible = "qcom,pm8550ve-rpmh-regulators";
+ 
+ 		vdd-l1-supply = <&vreg_s7i_1p2>;
++		vdd-l2-supply = <&vreg_s1d_0p97>;
+ 		vdd-s1-supply = <&vph_pwr>;
+ 
+ 		qcom,pmic-id = "d";
+@@ -158,15 +189,33 @@ vreg_l1d_1p2: ldo1 {
+ 			regulator-allowed-modes = <RPMH_REGULATOR_MODE_LPM
+ 						   RPMH_REGULATOR_MODE_HPM>;
+ 		};
++
++		vreg_l2d_0p88: ldo2 {
++			regulator-name = "vreg_l2d_0p88";
++			regulator-min-microvolt = <880000>;
++			regulator-max-microvolt = <912000>;
++			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
++			regulator-allow-set-load;
++			regulator-allowed-modes = <RPMH_REGULATOR_MODE_LPM
++						   RPMH_REGULATOR_MODE_HPM>;
++		};
+ 	};
+ 
+ 	regulators-2 {
+ 		compatible = "qcom,pm8550ve-rpmh-regulators";
+ 
+ 		vdd-l3-supply = <&vreg_s7i_1p2>;
++		vdd-s3-supply = <&vph_pwr>;
+ 
+ 		qcom,pmic-id = "g";
+ 
++		vreg_s3g_1p8: smps3 {
++			regulator-name = "vreg_s3g_1p8";
++			regulator-min-microvolt = <1856000>;
++			regulator-max-microvolt = <2000000>;
++			regulator-initial-mode = <RPMH_REGULATOR_MODE_LPM>;
++		};
++
+ 		vreg_l3g_1p2: ldo3 {
+ 			regulator-name = "vreg_l3g_1p2";
+ 			regulator-min-microvolt = <1200000>;
+@@ -222,6 +271,13 @@ volume_down_n: volume-down-n-state {
+ 	};
+ };
+ 
++&pmih0108_eusb2_repeater {
++	vdd18-supply = <&vreg_l15b_1p8>;
++	vdd3-supply = <&vreg_l5b_3p1>;
++
++	status = "okay";
++};
++
+ &pon_pwrkey {
+ 	status = "okay";
+ };
+@@ -248,3 +304,24 @@ &ufs_mem_phy {
+ 
+ 	status = "okay";
+ };
++
++&usb {
++	/delete-property/ usb-role-switch;
++
++	dr_mode = "peripheral";
++	maximum-speed = "high-speed";
++	phys = <&usb_hsphy>;
++	phy-names = "usb2-phy";
++	qcom,select-utmi-as-pipe-clk;
++
++	status = "okay";
++};
++
++&usb_hsphy {
++	vdd-supply = <&vreg_l2d_0p88>;
++	vdda12-supply = <&vreg_l3g_1p2>;
++
++	phys = <&pmih0108_eusb2_repeater>;
++
++	status = "okay";
++};

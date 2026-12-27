@@ -1,0 +1,33 @@
+From 230fc2805166395a770fc105596eec9fd02fbfcb Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?=E6=B6=BC=E5=AE=AE=E7=B5=90=E9=9F=B3?= <yuigpg@outlook.com>
+Date: Mon, 28 Dec 2026 04:35:51 +0800
+Subject: [PATCH 11/12] dt-bindings: soc: qcom: eud: Keep all SoC constraints
+ under one allOf
+
+dt-doc-validate rejects the duplicate allOf key in qcom,eud.yaml.
+When processing multiple bindings, dt-mk-schema reports a parse error
+and skips this binding. As a result, dtbs_check can miss invalid EUD
+nodes even when the schema generation step exits successfully.
+
+Remove the second key so the QCM2290 TCSR requirement and its fallback
+share the existing list with the SC7280 and SM8350 path constraints.
+Preserve each condition, the examples and the hardware descriptions.
+
+OpenAI Codex traced the build warning, prepared this change and tested
+it with dt_binding_check, both examples, two reference boards and 48
+synthetic cases covering the three compatible strings.
+
+Fixes: 931e632655cc ("dt-bindings: soc: qcom: eud: Add per-path child nodes for UTMI routing")
+
+diff --git a/Documentation/devicetree/bindings/soc/qcom/qcom,eud.yaml b/Documentation/devicetree/bindings/soc/qcom/qcom,eud.yaml
+index 9158d04621c3d032173ae8e45b0d9c17ba1e86cc..03de2a542478c706dcf4b1bb7632f66579b1ca55 100644
+--- a/Documentation/devicetree/bindings/soc/qcom/qcom,eud.yaml
++++ b/Documentation/devicetree/bindings/soc/qcom/qcom,eud.yaml
+@@ -145,7 +145,6 @@ allOf:
+       properties:
+         ports: false
+ 
+-allOf:
+   - if:
+       properties:
+         compatible:

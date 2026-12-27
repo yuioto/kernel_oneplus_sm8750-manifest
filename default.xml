@@ -1,18 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <manifest>
-  <remote name="origin" fetch="https://github.com/yuioto" />
-  <remote name="aosp" fetch="https://android.googlesource.com" />
-  <default remote="origin" revision="yukire-aosp-7.3" sync-c="true" sync-j="4" />
-
-  <!-- Strict GKI unmodified core kernel: upstream Google ACK android18-7.3 (AOSP common/ path) -->
-  <project name="kernel/common" path="common" remote="aosp" revision="android18-7.3" />
-
-  <!-- SM8750 (sun/hummer-24811) devicetrees -->
-  <project name="kernel_oneplus_sm8750-devicetrees" path="private/devices/oneplus/sm8750-devicetrees" />
-
-  <!-- Out-of-tree SoC drivers, GKI compat shim, techpacks, Oplus device modules, and AOSP build scripts -->
-  <project name="kernel_oneplus_sm8750-modules" path="private/devices/oneplus/sm8750-modules">
-    <linkfile src="build" dest="build" />
-    <linkfile src="build/build.sh" dest="build_hummer.sh" />
+  <remote name="github" fetch="https://github.com" />
+  <default remote="github" sync-c="true" sync-j="2" />
+  <project name="torvalds/linux" path="linux-mainline-pkr110"
+           revision="a79543c10b2022bbe6bc557a4c2f945f3b959e9e"
+           upstream="refs/heads/master" />
+  <project name="yuioto/kernel_oneplus_sm8750-manifest" path="hummer-mainline"
+           revision="experiment/pkr110-mainline">
+    <linkfile src="tools/pkr110-mainline" dest="tools/pkr110-mainline" />
   </project>
 </manifest>

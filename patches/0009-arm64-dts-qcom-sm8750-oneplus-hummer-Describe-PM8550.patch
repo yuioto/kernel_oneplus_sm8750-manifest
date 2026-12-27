@@ -1,0 +1,55 @@
+From dce6e8add5fbdfb7cb652271618e694bb2f9757d Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?=E6=B6=BC=E5=AE=AE=E7=B5=90=E9=9F=B3?= <yuigpg@outlook.com>
+Date: Mon, 28 Dec 2026 04:11:37 +0800
+Subject: [PATCH 09/12] arm64: dts: qcom: sm8750-oneplus-hummer: Describe
+ PM8550 voltage inputs
+
+Expose ground, the 1.25 V reference and VPH_PWR on the PMK8550 ADC5
+Gen3 controller. Hummer routes all three through PM8550 at SID 1.
+Use the 1:3 input scaling for VPH_PWR and leave the references at 1:1.
+
+The channel values come from OnePlusOSS PKR110_16.0.10.500 PMK8550
+definitions in 48d6e0ff154ed. All four merged Sun trees agree on
+the SID, label and divider. This only adds ADC inputs. Charger
+configuration and regulator constraints stay unchanged.
+
+OpenAI Codex compared the board sources, prepared the DTS changes
+and ran dt-validate and the board checks. The Gen3 parser and
+voltage scaling matched 98,304 synthetic samples against the OnePlus
+driver with GCC and Clang. Physical voltages remain unmeasured.
+
+diff --git a/arch/arm64/boot/dts/qcom/sm8750-oneplus-hummer.dts b/arch/arm64/boot/dts/qcom/sm8750-oneplus-hummer.dts
+index c61184c913acb200fa85861d6b311cd297352958..b32d33bc3f6649a1e45e290c4f28f5204531c0e3 100644
+--- a/arch/arm64/boot/dts/qcom/sm8750-oneplus-hummer.dts
++++ b/arch/arm64/boot/dts/qcom/sm8750-oneplus-hummer.dts
+@@ -319,12 +319,30 @@ &pmih0108_eusb2_repeater {
+ };
+ 
+ &pmk8550_vadc {
++	channel@100 {
++		reg = <ADC5_GEN3_REF_GND(1)>;
++		label = "pm8550_offset_ref";
++		qcom,pre-scaling = <1 1>;
++	};
++
++	channel@101 {
++		reg = <ADC5_GEN3_1P25VREF(1)>;
++		label = "pm8550_vref_1p25";
++		qcom,pre-scaling = <1 1>;
++	};
++
+ 	channel@103 {
+ 		reg = <ADC5_GEN3_DIE_TEMP(1)>;
+ 		label = "pm8550_die_temp";
+ 		qcom,pre-scaling = <1 1>;
+ 	};
+ 
++	channel@18e {
++		reg = <ADC5_GEN3_VPH_PWR(1)>;
++		label = "pm8550_vph_pwr";
++		qcom,pre-scaling = <1 3>;
++	};
++
+ 	channel@303 {
+ 		reg = <ADC5_GEN3_DIE_TEMP(3)>;
+ 		label = "pm8550ve_d_die_temp";

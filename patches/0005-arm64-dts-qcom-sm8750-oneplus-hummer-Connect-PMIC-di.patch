@@ -1,0 +1,107 @@
+From 5cb7022293a4bd5257884609e436703d1d08bc46 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?=E6=B6=BC=E5=AE=AE=E7=B5=90=E9=9F=B3?= <yuigpg@outlook.com>
+Date: Sat, 26 Dec 2026 20:06:36 +0800
+Subject: [PATCH 05/12] arm64: dts: qcom: sm8750-oneplus-hummer: Connect PMIC
+ die sensors
+
+The six PM8550 family alarm devices at SIDs 1, 3, 5, 6, 8 and 9
+currently estimate temperature from alarm stages. The Hummer boards
+route the die channels to the PMK8550 ADC5 Gen3 controller. Describe
+each channel and supply its processed readings to the matching alarm.
+
+Keep the PMI H0108 stage alarm. Its downstream channels are marked
+for Gen4 conversions. Leave external thermistors and charger controls
+untouched.
+
+OpenAI Codex authored and tested this local experiment using upstream
+PMIC definitions and four merged Sun DTBs. CHECK_DTBS=y, dt-validate
+and strict checkpatch produced no Hummer diagnostics. Compared SID,
+interrupts, input, pre-scaling and thermal references with the four
+boards, including negative checks. No hardware tests were performed.
+
+diff --git a/arch/arm64/boot/dts/qcom/sm8750-oneplus-hummer.dts b/arch/arm64/boot/dts/qcom/sm8750-oneplus-hummer.dts
+index ff012556a97a37ba7ae6b0e381dd69bfcc08a9d2..6795685e184c4add394abfd1fb481d072f84edee 100644
+--- a/arch/arm64/boot/dts/qcom/sm8750-oneplus-hummer.dts
++++ b/arch/arm64/boot/dts/qcom/sm8750-oneplus-hummer.dts
+@@ -271,6 +271,36 @@ volume_down_n: volume-down-n-state {
+ 	};
+ };
+ 
++&pm8550_temp_alarm {
++	io-channels = <&pmk8550_vadc ADC5_GEN3_DIE_TEMP(1)>;
++	io-channel-names = "thermal";
++};
++
++&pm8550ve_d_temp_alarm {
++	io-channels = <&pmk8550_vadc ADC5_GEN3_DIE_TEMP(3)>;
++	io-channel-names = "thermal";
++};
++
++&pm8550ve_f_temp_alarm {
++	io-channels = <&pmk8550_vadc ADC5_GEN3_DIE_TEMP(5)>;
++	io-channel-names = "thermal";
++};
++
++&pm8550ve_g_temp_alarm {
++	io-channels = <&pmk8550_vadc ADC5_GEN3_DIE_TEMP(6)>;
++	io-channel-names = "thermal";
++};
++
++&pm8550ve_temp_alarm {
++	io-channels = <&pmk8550_vadc ADC5_GEN3_DIE_TEMP(PMK8550VE_SID)>;
++	io-channel-names = "thermal";
++};
++
++&pm8550vs_j_temp_alarm {
++	io-channels = <&pmk8550_vadc ADC5_GEN3_DIE_TEMP(9)>;
++	io-channel-names = "thermal";
++};
++
+ &pmih0108_eusb2_repeater {
+ 	vdd18-supply = <&vreg_l15b_1p8>;
+ 	vdd3-supply = <&vreg_l5b_3p1>;
+@@ -278,6 +308,44 @@ &pmih0108_eusb2_repeater {
+ 	status = "okay";
+ };
+ 
++&pmk8550_vadc {
++	channel@103 {
++		reg = <ADC5_GEN3_DIE_TEMP(1)>;
++		label = "pm8550_die_temp";
++		qcom,pre-scaling = <1 1>;
++	};
++
++	channel@303 {
++		reg = <ADC5_GEN3_DIE_TEMP(3)>;
++		label = "pm8550ve_d_die_temp";
++		qcom,pre-scaling = <1 1>;
++	};
++
++	channel@503 {
++		reg = <ADC5_GEN3_DIE_TEMP(5)>;
++		label = "pm8550ve_f_die_temp";
++		qcom,pre-scaling = <1 1>;
++	};
++
++	channel@603 {
++		reg = <ADC5_GEN3_DIE_TEMP(6)>;
++		label = "pm8550ve_g_die_temp";
++		qcom,pre-scaling = <1 1>;
++	};
++
++	channel@803 {
++		reg = <ADC5_GEN3_DIE_TEMP(PMK8550VE_SID)>;
++		label = "pm8550ve_i_die_temp";
++		qcom,pre-scaling = <1 1>;
++	};
++
++	channel@903 {
++		reg = <ADC5_GEN3_DIE_TEMP(9)>;
++		label = "pm8550vs_j_die_temp";
++		qcom,pre-scaling = <1 1>;
++	};
++};
++
+ &pon_pwrkey {
+ 	status = "okay";
+ };

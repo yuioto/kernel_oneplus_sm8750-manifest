@@ -1,0 +1,37 @@
+From e1b2cde4220918a8353e537a45c9f9763d6064f2 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?=E6=B6=BC=E5=AE=AE=E7=B5=90=E9=9F=B3?= <yuigpg@outlook.com>
+Date: Mon, 28 Dec 2026 01:59:36 +0800
+Subject: [PATCH 08/12] arm64: dts: qcom: sm8750-oneplus-hummer: Tune the eUSB2
+ repeater
+
+Apply the amplitude, termination, disconnect threshold, pre-emphasis
+and squelch settings shared by all four local 24811 board variants.
+Squelch index 4 corresponds to -2000 basis points in the upstream
+driver. Leave USB2 slew untouched because there is no board binding
+for register 0x55.
+
+Gemini highlighted the missing adjustments in the PKR110 review.
+OpenAI Codex translated the OnePlus device-mode values to the
+existing binding and compared each encoded value with the merged
+DTBs. CHECK_DTBS=y, dt-validate and negative tests for all five
+settings passed. Electrical characteristics remain untested.
+
+Fixes: adec0ebd8bb3 ("arm64: dts: qcom: sm8750-oneplus-hummer: Describe the USB 2.0 device path")
+
+diff --git a/arch/arm64/boot/dts/qcom/sm8750-oneplus-hummer.dts b/arch/arm64/boot/dts/qcom/sm8750-oneplus-hummer.dts
+index 6404adfbf73a1b7c3fedc9e84cfa7a0125318cf9..c61184c913acb200fa85861d6b311cd297352958 100644
+--- a/arch/arm64/boot/dts/qcom/sm8750-oneplus-hummer.dts
++++ b/arch/arm64/boot/dts/qcom/sm8750-oneplus-hummer.dts
+@@ -309,6 +309,12 @@ &pmih0108_eusb2_repeater {
+ 	vdd18-supply = <&vreg_l15b_1p8>;
+ 	vdd3-supply = <&vreg_l5b_3p1>;
+ 
++	qcom,tune-usb2-preem = /bits/ 8 <0x3>;
++	qcom,tune-usb2-amplitude = /bits/ 8 <0xe>;
++	qcom,tune-usb2-disc-thres = /bits/ 8 <0x7>;
++	qcom,tune-res-fsdif = /bits/ 8 <0x7>;
++	qcom,squelch-detector-bp = <(-2000)>;
++
+ 	status = "okay";
+ };
+ 

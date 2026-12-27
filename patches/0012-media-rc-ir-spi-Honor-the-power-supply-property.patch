@@ -1,0 +1,35 @@
+From c55835b9864667d436b1c49a73a79f9b2d357bf1 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?=E6=B6=BC=E5=AE=AE=E7=B5=90=E9=9F=B3?= <yuigpg@outlook.com>
+Date: Mon, 28 Dec 2026 06:04:52 +0800
+Subject: [PATCH 12/12] media: rc: ir-spi: Honor the power-supply property
+
+The ir-spi-led binding names the LED supply power-supply. Looking up
+irda_regulator requests irda_regulator-supply instead. A global supply
+named irda_regulator can mask the problem on boards such as TM2.
+Elsewhere the regulator core may return a dummy supply and leave the
+LED unpowered during transmission.
+
+Use the documented lookup when the property exists. Propagate its
+errors, including deferred probe, and preserve the legacy lookup for
+boards such as Ginkgo that omit this property.
+
+Prepared with Codex. Tested with actual device trees, GCC and Clang
+regulator and transmit replays, and an arm64 object build. No change
+to board wiring. Physical IR emission is untested.
+
+diff --git a/drivers/media/rc/ir-spi.c b/drivers/media/rc/ir-spi.c
+index 56afae360e7372a522023f2a9656908c37684301..9e0d87fab27ec81b3c1a4eb135d724ee273d3f36 100644
+--- a/drivers/media/rc/ir-spi.c
++++ b/drivers/media/rc/ir-spi.c
+@@ -135,7 +135,10 @@ static int ir_spi_probe(struct spi_device *spi)
+ 	if (!idata)
+ 		return -ENOMEM;
+ 
+-	idata->regulator = devm_regulator_get(dev, "irda_regulator");
++	if (device_property_present(dev, "power-supply"))
++		idata->regulator = devm_regulator_get(dev, "power");
++	else
++		idata->regulator = devm_regulator_get(dev, "irda_regulator");
+ 	if (IS_ERR(idata->regulator))
+ 		return PTR_ERR(idata->regulator);
+ 
